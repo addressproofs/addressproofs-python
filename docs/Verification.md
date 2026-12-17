@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **customer_ref** | **str** |  | 
 **chain** | **str** |  | [optional] 
 **expected_address** | **str** |  | [optional] 
-**url** | **str** | The signing link to send to the customer, while pending. Single-use. | [optional] 
+**url** | **str** | The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain. | [optional] 
 **redirect_url** | **str** |  | [optional] 
 **metadata** | **Dict[str, object]** |  | [optional] 
 **created_at** | **datetime** |  | 

@@ -39,7 +39,7 @@ class Verification(BaseModel):
     customer_ref: StrictStr
     chain: Optional[StrictStr] = None
     expected_address: Optional[StrictStr] = None
-    url: Optional[StrictStr] = Field(default=None, description="The signing link to send to the customer, while pending. Single-use.")
+    url: Optional[StrictStr] = Field(default=None, description="The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization's own signing domain.", json_schema_extra={"examples": ["https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a"]})
     redirect_url: Optional[StrictStr] = None
     metadata: Optional[Dict[str, Any]] = None
     created_at: datetime

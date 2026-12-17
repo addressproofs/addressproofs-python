@@ -1,6 +1,6 @@
 [project]
 name = "addressproofs"
-version = "1.0.0"
+version = "1.0.1"
 description = "AddressProofs API"
 authors = [
   {name = "AddressProofs",email = "team@openapitools.org"},
