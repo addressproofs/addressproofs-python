@@ -39,7 +39,7 @@ class Verification(BaseModel):
     customer_ref: StrictStr
     chain: Optional[StrictStr] = None
     expected_address: Optional[StrictStr] = None
-    url: Optional[StrictStr] = Field(default=None, description="The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization's own signing domain.", json_schema_extra={"examples": ["https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a"]})
+    url: Optional[StrictStr] = Field(default=None, description="The signing link to send to the customer, while pending. Single-use. Always null for read-only keys and in webhooks, since the link authorizes submitting a proof. It points to the shared signing page (verify.addressproofs.com) or to the organization's own signing domain.", json_schema_extra={"examples": ["https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a"]})
     redirect_url: Optional[StrictStr] = None
     metadata: Optional[Dict[str, Any]] = None
     created_at: datetime
@@ -51,6 +51,7 @@ class Verification(BaseModel):
     signature_format: Optional[StrictStr] = Field(default=None, description="How it was proven, e.g. eip191, bip137, bip322-simple, ton-proof, test-payment, screenshot, declaration.")
     method: Optional[StrictStr] = Field(default=None, description="How the customer proved it, e.g. wallet, walletconnect, hardware, air-gapped, multisig, xpub, test-payment, screenshot, declaration.")
     wallet: Optional[StrictStr] = Field(default=None, description="The wallet or device name, as reported.")
+    proves: Optional[StrictStr] = Field(default=None, description="What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled).")
     statement: Optional[StrictStr] = Field(default=None, description="The exact statement the customer signed.")
     checks: Optional[List[StrictStr]] = Field(default=None, description="What the server verified.")
     on_chain_checks: Optional[List[StrictStr]] = Field(default=None, description="Checks that depend on the chain's state, for you to confirm where relevant.")
@@ -61,13 +62,23 @@ class Verification(BaseModel):
     ai_review: Optional[AiReview] = None
     test_payment: Optional[TestPayment] = None
     review: Optional[Review] = None
-    __properties: ClassVar[List[str]] = ["id", "object", "status", "customer_ref", "chain", "expected_address", "url", "redirect_url", "metadata", "created_at", "expires_at", "submitted_at", "completed_at", "address", "wire_chain", "signature_format", "method", "wallet", "statement", "checks", "on_chain_checks", "xpub", "failure_reason", "statement_note", "language", "ai_review", "test_payment", "review"]
+    __properties: ClassVar[List[str]] = ["id", "object", "status", "customer_ref", "chain", "expected_address", "url", "redirect_url", "metadata", "created_at", "expires_at", "submitted_at", "completed_at", "address", "wire_chain", "signature_format", "method", "wallet", "proves", "statement", "checks", "on_chain_checks", "xpub", "failure_reason", "statement_note", "language", "ai_review", "test_payment", "review"]
 
     @field_validator('object')
     def object_validate_enum(cls, value):
         """Validates the enum"""
         if value not in set(['verification']):
             raise ValueError("must be one of enum values ('verification')")
+        return value
+
+    @field_validator('proves')
+    def proves_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['control', 'view_only']):
+            raise ValueError("must be one of enum values ('control', 'view_only')")
         return value
 
     model_config = ConfigDict(
@@ -181,6 +192,11 @@ class Verification(BaseModel):
         if self.wallet is None and "wallet" in self.model_fields_set:
             _dict['wallet'] = None
 
+        # set to None if proves (nullable) is None
+        # and model_fields_set contains the field
+        if self.proves is None and "proves" in self.model_fields_set:
+            _dict['proves'] = None
+
         # set to None if statement (nullable) is None
         # and model_fields_set contains the field
         if self.statement is None and "statement" in self.model_fields_set:
@@ -251,6 +267,7 @@ class Verification(BaseModel):
             "signature_format": obj.get("signature_format"),
             "method": obj.get("method"),
             "wallet": obj.get("wallet"),
+            "proves": obj.get("proves"),
             "statement": obj.get("statement"),
             "checks": obj.get("checks"),
             "on_chain_checks": obj.get("on_chain_checks"),

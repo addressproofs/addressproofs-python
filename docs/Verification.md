@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **customer_ref** | **str** |  | 
 **chain** | **str** |  | [optional] 
 **expected_address** | **str** |  | [optional] 
-**url** | **str** | The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain. | [optional] 
+**url** | **str** | The signing link to send to the customer, while pending. Single-use. Always null for read-only keys and in webhooks, since the link authorizes submitting a proof. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain. | [optional] 
 **redirect_url** | **str** |  | [optional] 
 **metadata** | **Dict[str, object]** |  | [optional] 
 **created_at** | **datetime** |  | 
@@ -23,6 +23,7 @@ Name | Type | Description | Notes
 **signature_format** | **str** | How it was proven, e.g. eip191, bip137, bip322-simple, ton-proof, test-payment, screenshot, declaration. | [optional] 
 **method** | **str** | How the customer proved it, e.g. wallet, walletconnect, hardware, air-gapped, multisig, xpub, test-payment, screenshot, declaration. | [optional] 
 **wallet** | **str** | The wallet or device name, as reported. | [optional] 
+**proves** | **str** | What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled). | [optional] 
 **statement** | **str** | The exact statement the customer signed. | [optional] 
 **checks** | **List[str]** | What the server verified. | [optional] 
 **on_chain_checks** | **List[str]** | Checks that depend on the chain&#39;s state, for you to confirm where relevant. | [optional] 
