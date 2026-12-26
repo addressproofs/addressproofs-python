@@ -35,8 +35,8 @@ class ErrorError(BaseModel):
     @field_validator('type')
     def type_validate_enum(cls, value):
         """Validates the enum"""
-        if value not in set(['invalid_request', 'authentication_error', 'not_found', 'conflict', 'gone', 'unprocessable', 'rate_limited', 'credits_exhausted', 'account_suspended', 'internal_error']):
-            raise ValueError("must be one of enum values ('invalid_request', 'authentication_error', 'not_found', 'conflict', 'gone', 'unprocessable', 'rate_limited', 'credits_exhausted', 'account_suspended', 'internal_error')")
+        if value not in set(['invalid_request', 'authentication_error', 'not_found', 'conflict', 'gone', 'unprocessable', 'rate_limited', 'credits_exhausted', 'account_suspended', 'insufficient_scope', 'internal_error']):
+            raise ValueError("must be one of enum values ('invalid_request', 'authentication_error', 'not_found', 'conflict', 'gone', 'unprocessable', 'rate_limited', 'credits_exhausted', 'account_suspended', 'insufficient_scope', 'internal_error')")
         return value
 
     model_config = ConfigDict(
